@@ -1,0 +1,45 @@
+
+name: Daulet Quality Gate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CI_OWNER_DAULET: Elib_Daulet_GH
+
+jobs:
+  quality-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Student information
+        run: echo "Student $CI_OWNER_DAULET"
+
+      - name: Run Quality Gate
+        run: python quality_check.py
+
+      - name: Save quality report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Daulet-quality-report
+          path: Daulet_quality_report.json
+
+      - name: Build application
+        run: python -m py_compile app.py
+
+      - name: Build success
+        run: echo "QUALITY GATE PASSED - BUILD SUCCESS"
